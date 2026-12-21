@@ -41,12 +41,13 @@ Status: Phases 0–3 built · Created 2026-12-21 · Updated 2026-12-21
   - The private plugin type is `plugin_id: 37` / `plugin_keyname: private_plugin`.
 
 ### GitHub
-- `danielmconrad/trmnl-assistant` is **private** (switched 2026-12-21) and empty. So:
-  - The school ID and name can live in committed config (`MEALVIEWER_SCHOOL` stays an
-    overridable env var, but has a committed default).
-  - The 60-day inactivity rule for scheduled workflows applies only to public repos.
-  - Private repos spend Actions minutes. One short daily job plus CI is a few minutes a
-    month, well inside the free allowance.
+- `danielmconrad/trmnl-assistant` is **public** (as of 2026-12-21). So:
+  - The school id and display title live only in `.env` and GitHub secrets
+    (`MEALVIEWER_SCHOOL`, `LUNCH_TITLE`). Before going public, the git history was
+    scrubbed with `git filter-repo --replace-text`.
+  - Public repos get Actions for free, but scheduled workflows are turned off after 60
+    days without repo activity. Dependabot's monthly PRs count as activity; if the job
+    still gets disabled, re-enable it in the Actions tab.
 
 ## Architecture decision
 
@@ -297,7 +298,7 @@ Notes:
    (`visible: false` via `bulk-update-device-playlist`), not deleted, so they can come
    back with one command. No schedule is needed while it's the only item.
 3. **CLI auth:** bearer token from `TRMNL_API_KEY` in `.env`, loaded by mise. Verified working.
-4. **Repo:** private.
+4. **Repo:** public, with the school's identifying settings kept in secrets.
 
 ## Progress log (2026-12-21)
 

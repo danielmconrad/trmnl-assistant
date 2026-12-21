@@ -27,7 +27,12 @@ task, use `mise exec -- <cmd>`.
 - `tests/`: pytest. Fixtures are trimmed real responses in `tests/fixtures/`.
 - `.github/workflows/`: CI and scheduled jobs. Actions are pinned to commit SHAs.
 
-## Secrets
+## Secrets and privacy
+
+**This repo is public.** Never commit anything that identifies the family: the school
+(name, MealViewer id or URL, address), neighborhood or location names, device names
+beyond "Fridge", or people's names. These go in `.env` locally and in GitHub secrets
+for CI (`MEALVIEWER_SCHOOL`, `LUNCH_TITLE`). Fixtures must be scrubbed the same way.
 
 - `TRMNL_API_KEY` is account-wide. Keep it local in `.env`; never put it in GitHub, logs, fixtures or commits.
 - Webhook UUIDs (`TRMNL_*_WEBHOOK_UUID`) are also secret. In CI they come from GitHub secrets.
