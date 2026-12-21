@@ -31,5 +31,8 @@ MAX_MAINS = 4
 MAX_SIDES = 3
 MAX_NAME_LEN = 32
 
-# TRMNL webhook payload ceiling we design for (bytes of JSON).
-MAX_PAYLOAD_BYTES = 2000
+# TRMNL private plugin "School Lunch" (see plugins/school-lunch/settings.yml).
+PLUGIN_SETTING_ID = 578021
+
+# TRMNL caps webhook payloads at 5 kB (10 kB on TRMNL+). Stay well under it.
+MAX_PAYLOAD_BYTES = 4000

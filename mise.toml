@@ -39,3 +39,11 @@ run = "uv run --frozen python -m trmnl_assistant.lunch build"
 [tasks."lunch:push"]
 description = "Build the lunch payload and POST it to the TRMNL webhook"
 run = "uv run --frozen python -m trmnl_assistant.lunch push"
+
+[tasks."lunch:deploy-markup"]
+description = "Upload plugins/school-lunch/* to the TRMNL private plugin"
+run = "uv run --frozen python -m trmnl_assistant.deploy school-lunch"
+
+[tasks."lunch:preview"]
+description = "Render the lunch plugin with TRMNL and save tmp/school-lunch-full.png"
+run = "uv run --frozen python -m trmnl_assistant.preview school-lunch"

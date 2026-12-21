@@ -39,5 +39,11 @@ def api(method: str, path: str, body: dict | None = None) -> dict:
 
 
 def push_webhook(uuid: str, merge_variables: dict) -> dict:
-    """Replace a private plugin's merge variables via its webhook (no API key needed)."""
-    return _request("POST", f"{BASE}/custom_plugins/{uuid}", {"merge_variables": merge_variables})
+    """Replace a private plugin's merge variables via its webhook UUID (no API key needed)."""
+    body = {"merge_variables": merge_variables}
+    return _request("POST", f"{BASE}/plugin_settings/{uuid}/data", body)
+
+
+def push_data(setting_id: int, merge_variables: dict) -> dict:
+    """Same as push_webhook, but by numeric id with TRMNL_API_KEY (local fallback)."""
+    return api("POST", f"/plugin_settings/{setting_id}/data", {"merge_variables": merge_variables})

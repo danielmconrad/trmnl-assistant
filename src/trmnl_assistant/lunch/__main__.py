@@ -42,11 +42,14 @@ def main(argv: list[str] | None = None) -> int:
     print(f"{len(body)} bytes", file=sys.stderr)
 
     if args.command == "push":
-        uuid = os.environ.get("TRMNL_LUNCH_WEBHOOK_UUID")
-        if not uuid:
-            print("TRMNL_LUNCH_WEBHOOK_UUID is not set", file=sys.stderr)
+        # CI uses the webhook UUID (no account key). Locally, fall back to the API key.
+        if uuid := os.environ.get("TRMNL_LUNCH_WEBHOOK_UUID"):
+            result = trmnl.push_webhook(uuid, payload)
+        elif os.environ.get("TRMNL_API_KEY"):
+            result = trmnl.push_data(config.PLUGIN_SETTING_ID, payload)
+        else:
+            print("Set TRMNL_LUNCH_WEBHOOK_UUID (or TRMNL_API_KEY locally)", file=sys.stderr)
             return 2
-        result = trmnl.push_webhook(uuid, payload)
         if result.get("error"):
             print(f"TRMNL rejected the payload: {result['error']}", file=sys.stderr)
             return 1
