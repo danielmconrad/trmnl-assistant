@@ -13,6 +13,8 @@ type Menus = dict[date, list[Item]]
 
 
 def fetch(start: date, end: date, school: str = config.SCHOOL_ID, timeout: float = 30) -> dict:
+    if not school:
+        raise RuntimeError("MEALVIEWER_SCHOOL is not set (see .env.example)")
     url = API.format(school=school, start=start.strftime("%m-%d-%Y"), end=end.strftime("%m-%d-%Y"))
     req = urllib.request.Request(url, headers={"Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:

@@ -3,25 +3,27 @@
   Merge variables come from `mise run lunch:push`; see src/trmnl_assistant/lunch/build.py.
 {%- endcomment -%}
 {%- if status == "ok" -%}
-<div class="layout layout--col layout--stretch gap--medium">
-  <div class="grid grid--cols-5 gap--medium" style="flex: 1 1 auto; align-items: start;">
+{%- comment -%} One row per day, all rows the same height: day | mains | sides. {%- endcomment -%}
+<div class="layout layout--col layout--stretch gap--small">
+  <div style="flex: 1 1 auto; display: grid; grid-template-columns: 92px 1fr 220px; grid-template-rows: repeat({{ days.size }}, 1fr); column-gap: 14px;">
     {%- for day in days %}
-    <div class="flex flex--col flex--stretch-x gap--small">
-      <span class="label label--inverted label--large">{{ day.d }} {{ day.n }}</span>
-      {%- if day.off %}
-      <span class="title title--small text--center text--muted">No school</span>
-      {%- else %}
-        {%- for m in day.m %}
-      <span class="title" style="line-height: 1.1;">{{ m }}</span>
-        {%- endfor %}
-        {%- if day.s.size > 0 %}
-      <div class="divider divider--h"></div>
-          {%- for s in day.s %}
-      <span class="description description--large text--regular">{{ s }}</span>
-          {%- endfor %}
-        {%- endif %}
-      {%- endif %}
+    {%- assign row_style = "display: flex; align-items: flex-start; min-height: 0; padding: 8px 0 6px;" %}
+    {%- unless forloop.last %}{% assign row_style = row_style | append: " border-bottom: 1px solid #000;" %}{% endunless %}
+    <div style="{{ row_style }}">
+      <span class="label label--inverted label--large" style="width: 100%; display: flex; justify-content: space-between;"><span>{{ day.d }}</span><span>{{ day.n }}</span></span>
     </div>
+    {%- if day.off %}
+    <div style="{{ row_style }} grid-column: span 2;">
+      <span class="title text--muted">No school</span>
+    </div>
+    {%- else %}
+    <div style="{{ row_style }}">
+      <span class="title" style="line-height: 1.15;">{{ day.m | join: " · " }}</span>
+    </div>
+    <div style="{{ row_style }}">
+      <span class="description description--large text--regular" style="line-height: 1.2;">{{ day.s | join: ", " }}</span>
+    </div>
+    {%- endif %}
     {%- endfor %}
   </div>
   {%- if alts.size > 0 %}

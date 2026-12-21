@@ -5,9 +5,11 @@ from zoneinfo import ZoneInfo
 
 TZ = ZoneInfo("America/Chicago")
 
-# MealViewer school id (from https://schools.mealviewer.com/school/<id>).
-SCHOOL_ID = os.environ.get("MEALVIEWER_SCHOOL", "<school-id>")
-SCHOOL_TITLE = "School Lunch"
+# The school is private: it comes from the environment (.env locally, GitHub secrets
+# in CI) and must never be committed. MEALVIEWER_SCHOOL is the id at the end of
+# https://schools.mealviewer.com/school/<id>.
+SCHOOL_ID = os.environ.get("MEALVIEWER_SCHOOL", "")
+SCHOOL_TITLE = os.environ.get("LUNCH_TITLE") or "School Lunch"
 
 # The menu block to show; the others (breakfast, PreK, snacks) are ignored.
 BLOCK_NAME = "OKI- K8 Hot Bulk Lunch"
