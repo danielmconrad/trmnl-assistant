@@ -1,0 +1,33 @@
+# Local tool pins, env and tasks. Run `mise tasks` to list everything.
+[tools]
+python = "3.14.11"
+uv = "0.14.0"
+ruff = "0.17.8"
+actionlint = "1.7.12"
+
+[env]
+# TRMNL_API_KEY etc. A missing file is fine (CI gets values from secrets).
+_.file = ".env"
+
+[settings]
+lockfile = true
+
+[tasks.setup]
+description = "Install pinned tools and Python deps"
+run = ["mise install", "uv sync --frozen"]
+
+[tasks.test]
+description = "Run the test suite"
+run = "uv run --frozen pytest -q"
+
+[tasks.lint]
+description = "Lint Python and GitHub workflows"
+run = ["ruff check .", "ruff format --check .", "actionlint"]
+
+[tasks.fmt]
+description = "Auto-format and fix lint where possible"
+run = ["ruff format .", "ruff check --fix ."]
+
+[tasks.ci]
+description = "Everything CI runs"
+depends = ["lint", "test"]
