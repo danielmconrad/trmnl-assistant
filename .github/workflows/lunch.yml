@@ -1,0 +1,30 @@
+name: Lunch
+
+# Pushes this week's school lunch menu to the TRMNL "School Lunch" plugin.
+on:
+  schedule:
+    # 11:30 UTC = 5:30 Chicago (CST) / 6:30 (CDT), before the Fridge wakes at 05:00-ish.
+    # GitHub cron can run late; daily is plenty.
+    - cron: "30 11 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lunch
+  cancel-in-progress: false
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+      - name: Build and push the payload
+        run: mise run lunch:push
+        env:
+          TRMNL_LUNCH_WEBHOOK_UUID: ${{ secrets.TRMNL_LUNCH_WEBHOOK_UUID }}

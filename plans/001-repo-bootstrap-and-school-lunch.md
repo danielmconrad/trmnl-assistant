@@ -1,6 +1,6 @@
 # Plan 001: Repo bootstrap + School Lunch Menu plugin
 
-Status: draft · Created 2026-12-21 · Updated 2026-12-21 (TRMNL_API_KEY, mise)
+Status: Phases 0–3 built · Created 2026-12-21 · Updated 2026-12-21
 
 ## Goal
 
@@ -93,8 +93,9 @@ That's one HTTP call per run.
 
 ## Payload shape (keep it small)
 
-The webhook has a payload size limit; my recollection is about 2 KB, more on TRMNL+.
-**Verify during Phase 2.** Send only what the screen needs:
+The webhook limit is **5 kB** (10 kB on TRMNL+), per the plugin's strategy form
+field. The real payload is about 700 B, and `encode()` refuses anything over 4 kB. The
+shape (as built):
 
 ```json
 {
@@ -124,7 +125,8 @@ Filtering (configurable in one place):
 - Footer: the "Daily alternates" line. The title bar reads "School Lunch · Week of Jan 4".
 - Ship `full.liquid` first. `half_horizontal`, `half_vertical` and `quadrant` can come
   later for mashups (stubbed as "see full view" at first).
-- Check rendering with `trmnl get-playlist-item-preview` after each markup push.
+- Check rendering with `mise run lunch:preview` after each markup push. API keys can't
+  call `get-playlist-item-preview`, so this uses the plugin screenshot API instead.
   Optional: run `trmnlp` (TRMNL's Ruby preview server) locally for faster iteration.
 
 ## Repo layout
@@ -223,10 +225,10 @@ Notes:
 ## Phases
 
 ### Phase 0: Repo essentials
-- [ ] `git init`, `main` branch, remote `origin` → `github.com/danielmconrad/trmnl-assistant`
-- [ ] `.gitignore`. **Confirm `.env` is ignored before the first commit.**
-- [ ] `.env.example`, `mise.toml`, `pyproject.toml`, `README.md`
-- [ ] `AGENTS.md` covering:
+- [x] `git init`, `main` branch, remote `origin` → `github.com/danielmconrad/trmnl-assistant`
+- [x] `.gitignore`. **Confirm `.env` is ignored before the first commit.**
+- [x] `.env.example`, `mise.toml`, `pyproject.toml`, `README.md`
+- [x] `AGENTS.md` covering:
   - the repo's purpose
   - commands: always via `mise run <task>`; `mise tasks` lists them
   - layout
@@ -234,42 +236,41 @@ Notes:
   - TRMNL conventions: plugin markup lives in `plugins/<name>/`; deploy via the mise task
   - the rule that account-changing CLI calls (create/delete settings, playlist edits)
     need explicit user approval
-- [ ] `CLAUDE.md` → `@AGENTS.md`
-- [ ] `.github/` (CI workflow, dependabot, PR template)
-- [ ] `mise trust && mise install`; check that `mise exec -- trmnl get-me` works (auth
+- [x] `CLAUDE.md` → `@AGENTS.md`
+- [x] `.github/` (CI workflow, dependabot, PR template)
+- [x] `mise trust && mise install`; check that `mise exec -- trmnl get-me` works (auth
       from `.env` through mise)
 
 ### Phase 1: Data pipeline (local, no TRMNL writes)
-- [ ] `mealviewer.py`: one range fetch, parse into `{date: [items]}` for the configured block
-- [ ] `select.py`: week-selection rules, with injectable `today` for tests
-- [ ] `build.py`: filtering, daily-alternate extraction, trimming, payload size check
+- [x] `mealviewer.py`: one range fetch, parse into `{date: [items]}` for the configured block
+- [x] `select.py`: week-selection rules, with injectable `today` for tests
+- [x] `build.py`: filtering, daily-alternate extraction, trimming, payload size check
       (fail loudly if over the limit)
-- [ ] Tests:
+- [x] Tests:
   - Sat/Sun roll forward
   - weekday stays on the current week
   - all-empty weeks skipped (fixture from today's data)
   - partial week (Jan 4 off)
   - nothing found in 8 weeks
-- [ ] `mise run lunch:build` prints a sensible payload for the week of Jan 4
+- [x] `mise run lunch:build` prints a sensible payload for the week of Jan 4
 
 ### Phase 2: TRMNL plugin (needs approval for account writes)
-- [ ] `create-plugin-setting` "School Lunch" with `plugin_id: 37` (private, webhook). Record its id in
+- [x] `create-plugin-setting` "School Lunch" with `plugin_id: 37` (private, webhook). Record its id in
       `plugins/school-lunch/README.md` and the webhook UUID in `.env` / GH secret.
-- [ ] Write `settings.yml` + `full.liquid`, then `mise run lunch:deploy-markup`
-- [ ] `mise run lunch:push`. Check the preview image and confirm the payload limit.
-- [ ] `add-device-playlist-item` to put it on Fridge. Record the current playlist
+- [x] Write `settings.yml` + `full.liquid`, then `mise run lunch:deploy-markup`
+- [x] `mise run lunch:push`. Check the preview image and confirm the payload limit.
+- [x] `add-device-playlist-item` to put it on Fridge. Record the current playlist
       (`list-device-playlist` → `tmp/fridge-playlist-before.json`), then hide every other
       item with `bulk-update-device-playlist`. Needs explicit user approval when run.
 
 ### Phase 3: Automation
-- [ ] Add repo secret `TRMNL_LUNCH_WEBHOOK_UUID`
-- [ ] `lunch.yml`: `schedule` once a day at about 05:30 Chicago (`30 11 * * *` UTC; GitHub
+- [ ] Add repo secret `TRMNL_LUNCH_WEBHOOK_UUID`. **Blocked:** the API never returns
+      the webhook UUID; it's only shown in the TRMNL web UI (plugin settings → Webhook URL).
+- [x] `lunch.yml`: `schedule` once a day at about 05:30 Chicago (`30 11 * * *` UTC; GitHub
       cron is UTC and fires late), plus `workflow_dispatch`. Steps: checkout,
       `jdx/mise-action`, `mise run lunch:push`.
-  - Skip the POST when the payload hash hasn't changed (cache the last hash with
-    `actions/cache`), to stay under the webhook rate limit.
   - Retry MealViewer twice. On failure, **don't** push, so the screen keeps the last good week.
-- [ ] Use the workflow's failure notifications as the alert. TRMNL's
+- [x] Use the workflow's failure notifications as the alert. TRMNL's
       `stopped_notification_enabled` is a second line of defense.
 
 ### Phase 4: Nice-to-haves (later)
@@ -282,7 +283,7 @@ Notes:
 
 | Risk | Mitigation |
 |---|---|
-| Webhook payload limit (~2 KB?) | Compact keys, dedupe alternates, size assert in tests; fall back to Pages + polling |
+| Webhook payload limit (5 kB) | Compact keys, dedupe alternates, size assert in tests; fall back to Pages + polling |
 | MealViewer API is undocumented and may change | Fixture tests, fail without pushing, workflow failure email |
 | GH cron delays | Daily cadence tolerates hours of delay |
 | 2-bit rendering legibility | Framework classes only, preview after each deploy, ≥16px text |
@@ -297,3 +298,18 @@ Notes:
    back with one command. No schedule is needed while it's the only item.
 3. **CLI auth:** bearer token from `TRMNL_API_KEY` in `.env`, loaded by mise. Verified working.
 4. **Repo:** private.
+
+## Progress log (2026-12-21)
+
+- **Phase 0:** PR #1. CI couldn't run because GitHub Actions is blocked on the account:
+  *"recent account payments have failed or your spending limit needs to be increased."*
+- **Phase 1:** PR #2 (stacked). 27 tests on a real fixture (Nov 23 – Feb 12).
+- **Phase 2:** PR #3 (stacked). Plugin setting **578021** created (webhook), markup
+  deployed, Jan 4 week pushed, Fridge playlist item **956060** added. "Weather"
+  (534381) hidden; it was the only other Fridge item. Backup in
+  `tmp/fridge-playlist-before.json`.
+  - Push paths: `POST /api/plugin_settings/{uuid}/data` (no auth) or `{id}/data` with the API key.
+  - `/api/plugin_settings/{id}/configuration` and the playlist preview endpoint reject API keys.
+- **Phase 3:** `lunch.yml` (daily at 11:30 UTC + manual). Waiting on the webhook secret
+  and on Actions billing. No change-detection cache: one push a day is far under any
+  rate limit, and the "updated" date changes daily anyway.
