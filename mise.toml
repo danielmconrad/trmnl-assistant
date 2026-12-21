@@ -31,3 +31,11 @@ run = ["ruff format .", "ruff check --fix ."]
 [tasks.ci]
 description = "Everything CI runs"
 depends = ["lint", "test"]
+
+[tasks."lunch:build"]
+description = "Fetch MealViewer and print the lunch payload (no push)"
+run = "uv run --frozen python -m trmnl_assistant.lunch build"
+
+[tasks."lunch:push"]
+description = "Build the lunch payload and POST it to the TRMNL webhook"
+run = "uv run --frozen python -m trmnl_assistant.lunch push"
