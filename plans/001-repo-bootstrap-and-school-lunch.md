@@ -121,7 +121,7 @@ Filtering (configurable in one place):
 
 - Use the TRMNL Framework classes (`layout`, `columns`, `column`, `title`, `label`,
   `description`, `title_bar`) so the plugin matches native plugins and dithers cleanly.
-- Layout: 5 equal columns, Mon–Fri. Each column has a header ("Tue 5"), the entrees in
+- Layout: one row per day (Mon–Fri), all rows the same height: day label | mains (large, joined with " · ") | sides. Long mains get the full width instead of wrapping in narrow columns.
   bold, and the sides in regular weight. An off day gets a gray "No school".
 - Footer: the "Daily alternates" line. The title bar reads "School Lunch · Week of Jan 4".
 - Ship `full.liquid` first. `half_horizontal`, `half_vertical` and `quadrant` can come
