@@ -1,0 +1,43 @@
+{%- comment -%}
+  School Lunch, full screen (800x480, 2-bit).
+  Merge variables come from `mise run lunch:push`; see src/trmnl_assistant/lunch/build.py.
+{%- endcomment -%}
+{%- if status == "ok" -%}
+<div class="layout layout--col layout--stretch gap--medium">
+  <div class="grid grid--cols-5 gap--medium" style="flex: 1 1 auto; align-items: start;">
+    {%- for day in days %}
+    <div class="flex flex--col flex--stretch-x gap--small">
+      <span class="label label--inverted label--large">{{ day.d }} {{ day.n }}</span>
+      {%- if day.off %}
+      <span class="title title--small text--center text--muted">No school</span>
+      {%- else %}
+        {%- for m in day.m %}
+      <span class="title" style="line-height: 1.1;">{{ m }}</span>
+        {%- endfor %}
+        {%- if day.s.size > 0 %}
+      <div class="divider divider--h"></div>
+          {%- for s in day.s %}
+      <span class="description description--large text--regular">{{ s }}</span>
+          {%- endfor %}
+        {%- endif %}
+      {%- endif %}
+    </div>
+    {%- endfor %}
+  </div>
+  {%- if alts.size > 0 %}
+  <div class="flex flex--row flex--center-y gap--medium">
+    <span class="label label--outline" style="white-space: nowrap; flex: none;">Every day</span>
+    <span class="description description--large">{{ alts | join: " · " }}</span>
+  </div>
+  {%- endif %}
+</div>
+{%- else -%}
+<div class="layout layout--col layout--center gap--medium">
+  <span class="title">No lunch menu published yet</span>
+  <span class="description">Checked {{ updated }}</span>
+</div>
+{%- endif -%}
+<div class="title_bar">
+  <span class="title">{{ title }}</span>
+  <span class="instance">{% if week_of %}Week of {{ week_of }} · {% endif %}updated {{ updated }}</span>
+</div>
